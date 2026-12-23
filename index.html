@@ -3,143 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>HELLEN KELLER</title>
-    <link rel="icon" href="https://fav.farm/🧑‍🦯">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧑‍🦯</text></svg>">
     <style>
         * {
             box-sizing: border-box;
         }
 
-        body {
-            font-family: "Times New Roman", Times, serif;
-            font-size: 16px;
-            background: #ffffff;
-            color: #000000;
-            margin: 40px;
+        html, body {
+            margin: 0;
             padding: 0;
-        }
-
-        /* The Design Line */
-        hr.design-line {
-            border: none;
-            border-top: 1px solid #ccc;
             width: 100%;
-            margin: 0 0 24px 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%, #cccccc),
+                linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%, #cccccc);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
-        /* Project List */
-        .projects-container {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .project-item {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .project-row {
-            font-size: 16px;
-            line-height: 1.4;
-            display: flex;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .project-title {
-            font-weight: normal;
-            color: #000000;
-            text-transform: uppercase;
-        }
-
-        .sep {
-            color: #000000;
-            user-select: none;
-        }
-
-        .nav-link {
-            color: mediumblue;
-            text-decoration: none;
-            cursor: pointer;
-            background: none;
-            border: none;
+        /* --- Moonhead Grid Items --- */
+        .square-container {
+            display: block;
+            position: absolute;
+            width: 20px;
+            height: 20px;
             padding: 0;
-            font-family: inherit;
-            font-size: inherit;
-        }
-
-        .nav-link:hover {
-            text-decoration: underline;
-        }
-
-        .nav-link.active {
-            color: purple;
-            text-decoration: underline;
-        }
-
-        /* Dropdown Panels */
-        .project-dropdown {
-            margin-top: 14px;
-            margin-bottom: 10px;
-            display: none;
-        }
-
-        .project-dropdown.active {
-            display: block;
-        }
-
-        /* Thumbnails Container */
-        .thumbnails-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            align-items: flex-start;
-        }
-
-        .thumbnail-img {
-            height: 130px;
-            width: auto;
-            max-width: 220px;
-            object-fit: contain;
-            cursor: pointer;
             border: none;
+            background: transparent;
+            cursor: pointer;
+            z-index: 10;
+            text-decoration: none;
             outline: none;
-            box-shadow: none;
+        }
+
+        .square-container:hover,
+        .square-container:focus-visible {
+            z-index: 30;
+        }
+
+        .square-container:focus-visible .icon-image {
+            outline: 1px solid #000000;
+            outline-offset: 2px;
+        }
+
+        .icon-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            object-fit: cover;
+            object-position: center;
             display: block;
-            background: #fafafa;
+            border: none;
+            transition: transform 0.2s;
+            z-index: 2;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
-        .thumbnail-img:hover {
-            opacity: 0.85;
+        .square-container:hover .icon-image,
+        .square-container:focus-visible .icon-image {
+            transform: scale(1.2);
+            filter: drop-shadow(0px 0px 8px rgba(0, 0, 0, 0.5));
         }
 
-        /* Expanded Image Overlay - NO Frame, NO Shadow */
-        .lightbox-overlay {
-            display: none;
+        .tooltip {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(255, 255, 255, 0.98);
-            z-index: 9999;
-            justify-content: center;
-            align-items: center;
-            cursor: zoom-out;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 1;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            pointer-events: none;
+        }
+
+        .square-container:hover .tooltip,
+        .square-container:focus-visible .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .tooltip img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
             border: none;
-            outline: none;
-            box-shadow: none;
+            background-color: transparent;
         }
 
-        .lightbox-overlay.active {
-            display: flex;
+        /* --- Project Viewer Overlay (Seamless Transparency Grid) --- */
+        .project-viewer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 100;
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%, #cccccc),
+                linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%, #cccccc);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
         }
 
-        .lightbox-img {
-            max-width: 92vw;
-            max-height: 92vh;
+        .project-viewer.active {
+            display: block;
+        }
+
+        .project-viewer[data-mode="video"] {
+            background: #000000;
+        }
+
+        /* --- Floating Emoji Controls (Same 20x20 size & grid behavior as moonheads) --- */
+        .viewer-controls {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        .emoji-btn {
+            position: fixed;
+            pointer-events: auto;
+            background: transparent;
+            border: none;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 17px;
+            line-height: 1;
+            opacity: 0.9;
+            transition: transform 0.2s, opacity 0.2s, filter 0.2s;
+            filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.4));
+            user-select: none;
+        }
+
+        .emoji-btn:hover,
+        .emoji-btn:focus-visible,
+        .emoji-btn[aria-pressed="true"] {
+            opacity: 1;
+            transform: scale(1.2);
+            filter: drop-shadow(0px 0px 8px rgba(0, 0, 0, 0.5));
+        }
+
+        .emoji-btn:focus-visible {
+            outline: 1px solid currentColor;
+            outline-offset: 2px;
+        }
+
+        /* --- Image Slideshow View (90% of browser window, centered, frameless & shadowless) --- */
+        .image-stage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 5vh 5vw;
+            overflow: hidden;
+            place-items: center;
+        }
+
+        .project-viewer[data-mode="images"] .image-stage {
+            display: grid;
+        }
+
+        .slideshow-img {
+            display: block;
+            min-width: 0;
+            min-height: 0;
+            max-width: 100%;
+            max-height: 100%;
             width: auto;
             height: auto;
             object-fit: contain;
@@ -147,142 +201,168 @@
             outline: none !important;
             box-shadow: none !important;
             filter: none !important;
-            display: block;
-            cursor: zoom-out;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-drag: none;
         }
 
-        /* A4 Word Document Styles */
-        .a4-wrapper {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            align-items: flex-start;
-            padding: 4px 0;
-        }
-
-        .a4-page {
-            width: 210mm;
-            height: 297mm;
-            min-height: 297mm;
-            max-height: 297mm;
-            background: #ffffff;
-            border: 1px solid #dcdcdc;
-            box-shadow: none;
-            padding: 25.4mm; /* Standard Word 1 inch margins */
-            font-family: "Times New Roman", Times, serif;
-            font-size: 12pt;
-            line-height: 1.5;
+        /* --- Large Collaborative-Text-Style View on Grid Grey Background --- */
+        .text-stage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background-color: #cccccc;
             color: #000000;
-            overflow: hidden;
-            position: relative;
+            font-family: Baskerville, "Baskerville Old Face", "Hoefler Text", Garamond, "Times New Roman", serif;
+        }
+
+        .project-viewer[data-mode="text"] .text-stage {
+            display: block;
+        }
+
+        .text-container {
+            width: calc(100% - 96px);
+            max-width: none;
+            margin: 0 auto;
+            padding-top: 72px;
+            padding-bottom: 100px;
+            font-size: clamp(32px, 5vw, 96px);
+            line-height: 1.15;
             word-wrap: break-word;
+            overflow-wrap: break-word;
         }
 
-        .a4-page p {
-            margin: 0 0 1em 0;
-            text-align: justify;
-        }
-
-        .a4-page em {
-            font-style: italic;
-        }
-
-        .a4-page blockquote {
-            margin: 0 0 1em 0;
-            padding-left: 18px;
-            border-left: 2px solid #ccc;
-            font-style: italic;
-        }
-
-        .a4-page blockquote p {
-            margin-bottom: 0.5em;
-        }
-
-        .a4-page h2 {
-            font-size: 12.5pt;
-            font-weight: bold;
-            margin: 0.8em 0 0.3em 0;
+        .text-container .text-headline {
+            font-size: 1.1em;
+            font-weight: normal;
+            text-transform: uppercase;
+            margin: 0 0 0.8em 0;
+            line-height: 1.1;
             font-family: inherit;
         }
 
-        .a4-page ol, .a4-page ul {
-            margin: 0 0 1em 0;
-            padding-left: 28px;
+        .text-container p {
+            margin: 0 0 0.7em 0;
         }
 
-        .a4-page li {
+        .text-container p:last-child {
+            margin-bottom: 0;
+        }
+
+        .text-container em {
+            font-style: italic;
+        }
+
+        .text-container blockquote {
+            margin: 0 0 0.7em 0;
+            padding-left: 0.75em;
+            border-left: 3px solid currentColor;
+            font-style: italic;
+        }
+
+        .text-container blockquote p {
             margin-bottom: 0.5em;
-            text-align: justify;
         }
 
-        .a4-page a {
-            color: mediumblue;
-            text-decoration: underline;
+        .text-container h2 {
+            font-size: 1.05em;
+            font-weight: bold;
+            margin: 0.6em 0 0.25em 0;
+            font-family: inherit;
         }
 
-        /* Responsive handling for smaller screens to keep A4 aspect */
-        @media screen and (max-width: 220mm) {
-            .a4-page {
-                width: 100%;
-                height: calc(100vw * 1.414);
-                min-height: calc(100vw * 1.414);
-                max-height: calc(100vw * 1.414);
-                padding: 18px;
-                font-size: 11pt;
+        .text-container ol,
+        .text-container ul {
+            margin: 0 0 0.7em 0;
+            padding-left: 1.25em;
+        }
+
+        .text-container li {
+            margin-bottom: 0.45em;
+        }
+
+        .text-container a {
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid currentColor;
+        }
+
+        .text-container a:hover {
+            border-bottom-width: 4px;
+        }
+
+        @media (max-width: 800px) {
+            .text-container {
+                width: calc(100% - 64px);
+                font-size: clamp(26px, 7vw, 48px);
+                padding-top: 68px;
+                padding-bottom: 72px;
             }
         }
 
-        /* Embedded Video Player - Clean, Responsive 16:9 */
-        .video-container {
-            margin-top: 10px;
-            margin-bottom: 12px;
-            width: 100%;
-            max-width: 720px;
-        }
-
-        .video-responsive-wrapper {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 9;
+        /* --- Full-Window YouTube Video View --- */
+        .video-stage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
             background: #000000;
         }
 
-        .video-responsive-wrapper iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+        .project-viewer[data-mode="video"] .video-stage {
+            display: block;
+        }
+
+        .video-stage iframe {
+            width: 100vw;
+            height: 100vh;
             border: none;
+            display: block;
         }
 
-        .video-footer {
-            margin-top: 6px;
-            font-size: 14px;
-        }
-
-        .youtube-direct-link {
-            color: mediumblue;
+        .video-fallback-link {
+            position: fixed;
+            bottom: 16px;
+            right: 20px;
+            z-index: 210;
+            color: #ffffff;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             text-decoration: none;
-            font-family: inherit;
+            opacity: 0.75;
+            background: rgba(0, 0, 0, 0.55);
+            padding: 4px 8px;
         }
 
-        .youtube-direct-link:hover {
+        .video-fallback-link:hover {
+            opacity: 1;
             text-decoration: underline;
         }
     </style>
 </head>
 <body>
 
-    <!-- Design Line -->
-    <hr class="design-line">
+    <!-- Moonhead icons injected dynamically by JS -->
+    <main id="grid-layer" aria-label="Projects"></main>
 
-    <!-- Projects List -->
-    <div class="projects-container" id="projects-container"></div>
+    <!-- Fullscreen Project Viewer -->
+    <div id="project-viewer" class="project-viewer" role="dialog" aria-modal="true" aria-label="Project Viewer" data-mode="images">
+        <div id="viewer-controls" class="viewer-controls"></div>
 
-    <!-- Lightbox for Image Expansion (Frameless & Shadowless) -->
-    <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
-        <img id="lightbox-img" class="lightbox-img" src="" alt="Expanded Image" referrerpolicy="no-referrer" onclick="closeLightbox()">
+        <div id="image-stage" class="image-stage">
+            <img id="slideshow-img" class="slideshow-img" src="" alt="" referrerpolicy="no-referrer">
+        </div>
+
+        <div id="text-stage" class="text-stage">
+            <div id="text-container" class="text-container"></div>
+        </div>
+
+        <div id="video-stage" class="video-stage"></div>
     </div>
 
     <script>
@@ -762,288 +842,348 @@
             }
         ];
 
-        // Track active states per project: { [projectId]: null | 'images' | 'text' | 'video' }
-        const activeStates = {};
+        const gridLayer = document.getElementById('grid-layer');
+        const viewer = document.getElementById('project-viewer');
+        const viewerControls = document.getElementById('viewer-controls');
+        const imageStage = document.getElementById('image-stage');
+        const slideshowImg = document.getElementById('slideshow-img');
+        const textStage = document.getElementById('text-stage');
+        const textContainer = document.getElementById('text-container');
+        const videoStage = document.getElementById('video-stage');
 
-        function renderProjects() {
-            const container = document.getElementById("projects-container");
-            container.innerHTML = "";
+        let activeProject = null;
+        let currentMode = 'images';
+        let currentImageIndex = 0;
+        let lastImageBounds = null;
+        let controlsNeedInitialPlacement = false;
 
-            projects.forEach(project => {
-                const item = document.createElement("div");
-                item.className = "project-item";
-                item.id = `project-${project.id}`;
+        // Generate non-overlapping random positions strictly inside given bounds (or viewport), snapped to the 10x10 grid
+        function generateGridPositions(count, minSpacingUnits = 3, bounds = null) {
+            const squareSize = 10;
+            const iconSize = 20;
+            const vw = document.documentElement.clientWidth || window.innerWidth;
+            const vh = document.documentElement.clientHeight || window.innerHeight;
+            const b = bounds || { left: 0, top: 0, right: vw, bottom: vh, edgePad: 20 };
+            const pad = b.edgePad != null ? b.edgePad : 20;
 
-                const row = document.createElement("div");
-                row.className = "project-row";
+            const minCol = Math.ceil((b.left + pad) / squareSize);
+            const minRow = Math.ceil((b.top + pad) / squareSize);
+            const maxCol = Math.max(minCol, Math.floor((b.right - pad - iconSize) / squareSize));
+            const maxRow = Math.max(minRow, Math.floor((b.bottom - pad - iconSize) / squareSize));
 
-                // Title
-                const title = document.createElement("span");
-                title.className = "project-title";
-                title.textContent = project.name;
-                row.appendChild(title);
-
-                // / images
-                if (project.images && project.images.length > 0) {
-                    row.appendChild(createSep());
-                    const imgBtn = document.createElement("button");
-                    imgBtn.className = "nav-link";
-                    imgBtn.textContent = "images";
-                    imgBtn.onclick = () => toggleSection(project.id, "images");
-                    row.appendChild(imgBtn);
-                }
-
-                // / text (only for projects with text)
-                if (project.text) {
-                    row.appendChild(createSep());
-                    const textBtn = document.createElement("button");
-                    textBtn.className = "nav-link";
-                    textBtn.textContent = "text";
-                    textBtn.onclick = () => toggleSection(project.id, "text");
-                    row.appendChild(textBtn);
-                }
-
-                // / video (only for projects with video)
-                if (project.videoId) {
-                    row.appendChild(createSep());
-                    const videoBtn = document.createElement("button");
-                    videoBtn.className = "nav-link";
-                    videoBtn.textContent = "video";
-                    videoBtn.onclick = () => toggleSection(project.id, "video");
-                    row.appendChild(videoBtn);
-                }
-
-                item.appendChild(row);
-
-                // Dropdown container
-                const dropdown = document.createElement("div");
-                dropdown.className = "project-dropdown";
-                dropdown.id = `dropdown-${project.id}`;
-                item.appendChild(dropdown);
-
-                container.appendChild(item);
-            });
-        }
-
-        function createSep() {
-            const span = document.createElement("span");
-            span.className = "sep";
-            span.textContent = "/";
-            return span;
-        }
-
-        function toggleSection(projectId, section) {
-            const currentActive = activeStates[projectId];
-            const dropdown = document.getElementById(`dropdown-${projectId}`);
-            const projectItem = document.getElementById(`project-${projectId}`);
-
-            // Remove active style from all links in this project row
-            const buttons = projectItem.querySelectorAll(".nav-link");
-            buttons.forEach(btn => {
-                if (btn.textContent.trim() === section && currentActive !== section) {
-                    btn.classList.add("active");
-                } else {
-                    btn.classList.remove("active");
-                }
-            });
-
-            if (currentActive === section) {
-                // Collapse
-                activeStates[projectId] = null;
-                dropdown.className = "project-dropdown";
-                dropdown.innerHTML = "";
-                return;
-            }
-
-            // Open section
-            activeStates[projectId] = section;
-            dropdown.className = "project-dropdown active";
-            dropdown.innerHTML = "";
-
-            const project = projects.find(p => p.id === projectId);
-            if (!project) return;
-
-            if (section === "images") {
-                const thumbContainer = document.createElement("div");
-                thumbContainer.className = "thumbnails-container";
-                project.images.forEach(imgUrl => {
-                    const img = document.createElement("img");
-                    img.src = imgUrl;
-                    img.alt = project.name;
-                    img.className = "thumbnail-img";
-                    img.setAttribute("referrerpolicy", "no-referrer");
-                    img.onclick = () => openLightbox(imgUrl);
-                    thumbContainer.appendChild(img);
+            const usedPositions = [];
+            for (let i = 0; i < count; i++) {
+                let x, y;
+                let attempts = 0;
+                do {
+                    x = minCol + Math.floor(Math.random() * (maxCol - minCol + 1));
+                    y = minRow + Math.floor(Math.random() * (maxRow - minRow + 1));
+                    attempts++;
+                } while (
+                    usedPositions.some(pos => Math.abs(pos.x - x) < minSpacingUnits && Math.abs(pos.y - y) < minSpacingUnits) &&
+                    attempts < 250
+                );
+                usedPositions.push({
+                    x: Math.min(Math.max(x, minCol), maxCol),
+                    y: Math.min(Math.max(y, minRow), maxRow)
                 });
-                dropdown.appendChild(thumbContainer);
-            } else if (section === "text") {
-                const a4Wrapper = document.createElement("div");
-                a4Wrapper.className = "a4-wrapper";
-                dropdown.appendChild(a4Wrapper);
-                paginateA4(project.text, a4Wrapper);
-            } else if (section === "video") {
-                const vidContainer = document.createElement("div");
-                vidContainer.className = "video-container";
-
-                // Responsive 16:9 container with official embed and direct link fallback
-                vidContainer.innerHTML = `
-                    <div class="video-responsive-wrapper">
-                        <iframe 
-                            src="https://www.youtube.com/embed/${project.videoId}?rel=0&playsinline=1" 
-                            title="${project.name} Video" 
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" 
-                            allowfullscreen="true">
-                        </iframe>
-                    </div>
-                    <div class="video-footer">
-                        <a href="https://www.youtube.com/watch?v=${project.videoId}" target="_blank" rel="noopener noreferrer" class="youtube-direct-link">Watch on YouTube ↗</a>
-                    </div>
-                `;
-                dropdown.appendChild(vidContainer);
             }
+            return usedPositions.map(pos => ({ left: pos.x * squareSize, top: pos.y * squareSize }));
         }
 
-        // Decompose DOM tree into atomic printable units
-        function extractUnits(node) {
-            const units = [];
+        // Place one moonhead icon per project on the 10x10 transparency grid
+        function createSquares() {
+            gridLayer.innerHTML = '';
+            const positions = generateGridPositions(projects.length, 3);
 
-            function walk(n) {
-                if (n.nodeType !== Node.ELEMENT_NODE) return;
-                const tag = n.tagName.toUpperCase();
+            projects.forEach((project, idx) => {
+                const pos = positions[idx];
 
-                // Structural containers are unpacked into their children
-                if (tag === 'ARTICLE' || tag === 'SECTION' || tag === 'DIV' || tag === 'MAIN') {
-                    Array.from(n.children).forEach(child => walk(child));
-                } else if (tag === 'OL' || tag === 'UL') {
-                    // Unpack list items so long lists can flow across pages
-                    let index = parseInt(n.getAttribute('start')) || 1;
-                    Array.from(n.children).forEach(child => {
-                        if (child.tagName && child.tagName.toUpperCase() === 'LI') {
-                            units.push({
-                                type: 'li',
-                                listTag: tag,
-                                index: index,
-                                node: child.cloneNode(true)
-                            });
-                            index++;
-                        } else {
-                            walk(child);
-                        }
-                    });
-                } else {
-                    // Block units: P, BLOCKQUOTE, H1, H2, H3, etc.
-                    units.push({
-                        type: 'block',
-                        node: n.cloneNode(true)
-                    });
-                }
-            }
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'square-container';
+                btn.style.left = `${pos.left}px`;
+                btn.style.top = `${pos.top}px`;
+                btn.setAttribute('aria-label', project.name);
+                btn.addEventListener('click', () => openProject(project));
 
-            Array.from(node.children).forEach(child => walk(child));
-            return units;
-        }
+                const icon = document.createElement('img');
+                icon.className = 'icon-image';
+                icon.src = 'https://i.imgur.com/WLozLAb.png';
+                icon.alt = '';
+                icon.setAttribute('referrerpolicy', 'no-referrer');
 
-        // Automatic A4 Pagination Engine - Guarantees no empty pages and continuous text flow
-        function paginateA4(htmlContent, container) {
-            container.innerHTML = "";
+                const tooltip = document.createElement('div');
+                tooltip.className = 'tooltip';
 
-            const tempDiv = document.createElement("div");
-            tempDiv.innerHTML = htmlContent.trim();
-
-            const units = extractUnits(tempDiv);
-            if (units.length === 0) return;
-
-            let currentPage = createA4Page();
-            container.appendChild(currentPage);
-
-            let currentList = null;
-
-            units.forEach(unit => {
-                let appendedElement = null;
-
-                if (unit.type === 'li') {
-                    if (!currentList || currentList.parentElement !== currentPage || currentList.tagName !== unit.listTag) {
-                        currentList = document.createElement(unit.listTag);
-                        if (unit.listTag === 'OL') {
-                            currentList.setAttribute('start', unit.index);
-                        }
-                        currentPage.appendChild(currentList);
-                    }
-                    appendedElement = unit.node.cloneNode(true);
-                    currentList.appendChild(appendedElement);
-                } else {
-                    currentList = null;
-                    appendedElement = unit.node.cloneNode(true);
-                    currentPage.appendChild(appendedElement);
+                if (project.images && project.images.length > 0) {
+                    const img = document.createElement('img');
+                    img.src = project.images[0];
+                    img.alt = project.name;
+                    img.setAttribute('referrerpolicy', 'no-referrer');
+                    tooltip.appendChild(img);
                 }
 
-                // Check if page overflows printable boundary
-                // NEVER evict if currentPage has only this element (prevents empty pages)
-                const hasPreviousContent = (currentPage.children.length > 1) || 
-                    (currentList && currentList.children.length > 1);
-
-                if (hasPreviousContent && currentPage.scrollHeight > currentPage.clientHeight) {
-                    // Remove overflowing element from current page
-                    if (unit.type === 'li') {
-                        currentList.removeChild(appendedElement);
-                        if (currentList.children.length === 0) {
-                            currentPage.removeChild(currentList);
-                        }
-                    } else {
-                        currentPage.removeChild(appendedElement);
-                    }
-
-                    // Create next page
-                    currentPage = createA4Page();
-                    container.appendChild(currentPage);
-                    currentList = null;
-
-                    // Append onto fresh new page
-                    if (unit.type === 'li') {
-                        currentList = document.createElement(unit.listTag);
-                        if (unit.listTag === 'OL') {
-                            currentList.setAttribute('start', unit.index);
-                        }
-                        currentPage.appendChild(currentList);
-                        currentList.appendChild(unit.node.cloneNode(true));
-                    } else {
-                        currentPage.appendChild(unit.node.cloneNode(true));
-                    }
-                }
+                btn.appendChild(icon);
+                btn.appendChild(tooltip);
+                gridLayer.appendChild(btn);
             });
         }
 
-        function createA4Page() {
-            const page = document.createElement("div");
-            page.className = "a4-page";
-            return page;
+        // Size slideshow image so it fits cleanly inside 90% of the browser window, dead-center, no distortion
+        function fitSlideshowImage() {
+            if (!slideshowImg.naturalWidth || !slideshowImg.naturalHeight) return;
+            const vw = document.documentElement.clientWidth || window.innerWidth;
+            const vh = document.documentElement.clientHeight || window.innerHeight;
+            const maxW = vw * 0.9;
+            const maxH = vh * 0.9;
+            const scale = Math.min(maxW / slideshowImg.naturalWidth, maxH / slideshowImg.naturalHeight);
+            const imgW = Math.floor(slideshowImg.naturalWidth * scale);
+            const imgH = Math.floor(slideshowImg.naturalHeight * scale);
+            slideshowImg.style.width = `${imgW}px`;
+            slideshowImg.style.height = `${imgH}px`;
+            slideshowImg.style.visibility = 'visible';
+
+            const imgLeft = Math.floor((vw - imgW) / 2);
+            const imgTop = Math.floor((vh - imgH) / 2);
+            lastImageBounds = {
+                left: imgLeft,
+                top: imgTop,
+                right: imgLeft + imgW,
+                bottom: imgTop + imgH,
+                edgePad: 10
+            };
+
+            if (currentMode === 'images') {
+                placeControlsRandomly(!controlsNeedInitialPlacement, lastImageBounds);
+                controlsNeedInitialPlacement = false;
+                viewerControls.style.visibility = 'visible';
+            }
         }
 
-        // Lightbox Functions (No Frame, No Shadow)
-        function openLightbox(src) {
-            const overlay = document.getElementById("lightbox");
-            const img = document.getElementById("lightbox-img");
-            img.src = src;
-            overlay.classList.add("active");
-            document.body.style.overflow = "hidden";
+        function preloadProjectImages(project) {
+            if (!project.images) return;
+            project.images.forEach(src => {
+                const img = new Image();
+                img.referrerPolicy = 'no-referrer';
+                img.src = src;
+            });
         }
 
-        function closeLightbox() {
-            const overlay = document.getElementById("lightbox");
-            overlay.classList.remove("active");
-            document.getElementById("lightbox-img").src = "";
-            document.body.style.overflow = "auto";
+        // Scatter the 20x20 emoji controls randomly on the 10x10 grid strictly inside the given bounds (or on top of image)
+        function placeControlsRandomly(keepIfInside = false, bounds = null) {
+            const btns = Array.from(viewerControls.querySelectorAll('.emoji-btn'));
+            if (btns.length === 0) return;
+
+            const vw = document.documentElement.clientWidth || window.innerWidth;
+            const vh = document.documentElement.clientHeight || window.innerHeight;
+            const iconSize = 20;
+            const targetBounds = bounds || (currentMode === 'images' && lastImageBounds) || {
+                left: 0,
+                top: 0,
+                right: vw,
+                bottom: vh,
+                edgePad: 20
+            };
+            const pad = targetBounds.edgePad != null ? targetBounds.edgePad : 10;
+
+            if (keepIfInside) {
+                const allInside = btns.every(btn => {
+                    const left = parseFloat(btn.style.left);
+                    const top = parseFloat(btn.style.top);
+                    if (Number.isNaN(left) || Number.isNaN(top)) return false;
+                    return (
+                        left >= targetBounds.left + pad &&
+                        top >= targetBounds.top + pad &&
+                        left + iconSize <= targetBounds.right - pad &&
+                        top + iconSize <= targetBounds.bottom - pad
+                    );
+                });
+                if (allInside) return;
+            }
+
+            const positions = generateGridPositions(btns.length, 4, targetBounds);
+            btns.forEach((btn, idx) => {
+                btn.style.left = `${positions[idx].left}px`;
+                btn.style.top = `${positions[idx].top}px`;
+            });
         }
 
-        // Close lightbox on Escape key
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") {
-                closeLightbox();
+        function renderControls(project) {
+            viewerControls.innerHTML = '';
+            const hasMultipleModes = Boolean(project.text || project.videoId);
+            if (!hasMultipleModes) return;
+
+            const modes = [
+                { id: 'images', emoji: '🖼️', label: 'Images' }
+            ];
+            if (project.text) {
+                modes.push({ id: 'text', emoji: '📄', label: 'Text' });
+            }
+            if (project.videoId) {
+                modes.push({ id: 'video', emoji: '🎬', label: 'Video' });
+            }
+
+            modes.forEach(mode => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'emoji-btn';
+                btn.textContent = mode.emoji;
+                btn.title = mode.label;
+                btn.setAttribute('aria-label', `${project.name} — ${mode.label}`);
+                btn.setAttribute('aria-pressed', String(currentMode === mode.id));
+                btn.dataset.modeBtn = mode.id;
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setMode(mode.id);
+                });
+                viewerControls.appendChild(btn);
+            });
+
+            viewerControls.style.visibility = 'hidden';
+            controlsNeedInitialPlacement = true;
+        }
+
+        function updateSlideshowImage() {
+            if (!activeProject || !activeProject.images || activeProject.images.length === 0) return;
+            const src = activeProject.images[currentImageIndex];
+            slideshowImg.alt = `${activeProject.name} (${currentImageIndex + 1} / ${activeProject.images.length})`;
+            if (slideshowImg.getAttribute('src') === src && slideshowImg.complete && slideshowImg.naturalWidth) {
+                fitSlideshowImage();
+            } else {
+                slideshowImg.style.visibility = 'hidden';
+                slideshowImg.style.width = '';
+                slideshowImg.style.height = '';
+                slideshowImg.src = src;
+            }
+        }
+
+        function stepImage(delta) {
+            if (!activeProject || !activeProject.images || activeProject.images.length <= 1) return;
+            const total = activeProject.images.length;
+            currentImageIndex = (currentImageIndex + delta + total) % total;
+            updateSlideshowImage();
+        }
+
+        function setMode(mode) {
+            if (!activeProject) return;
+            currentMode = mode;
+            viewer.setAttribute('data-mode', mode);
+
+            viewerControls.querySelectorAll('.emoji-btn').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.modeBtn === mode));
+            });
+
+            // Destroy iframe when leaving video mode so audio stops immediately
+            if (mode !== 'video') {
+                videoStage.innerHTML = '';
+            }
+
+            if (mode === 'images') {
+                updateSlideshowImage();
+            } else if (mode === 'text' && activeProject.text) {
+                textContainer.innerHTML = '';
+                const headline = document.createElement('h1');
+                headline.className = 'text-headline';
+                headline.textContent = activeProject.name;
+                textContainer.appendChild(headline);
+                const body = document.createElement('div');
+                body.innerHTML = activeProject.text;
+                textContainer.appendChild(body);
+                viewerControls.style.visibility = 'visible';
+                placeControlsRandomly(true);
+                textStage.scrollTop = 0;
+            } else if (mode === 'video' && activeProject.videoId) {
+                viewerControls.style.visibility = 'visible';
+                placeControlsRandomly(true);
+                const watchUrl = `https://www.youtube.com/watch?v=${activeProject.videoId}`;
+                videoStage.innerHTML = `
+                    <iframe
+                        src="https://www.youtube.com/embed/${activeProject.videoId}?rel=0&playsinline=1"
+                        title="${activeProject.name} Video"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen>
+                    </iframe>
+                    ${window.location.protocol === 'file:' ? `<a class="video-fallback-link" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>` : ''}
+                `;
+            }
+        }
+
+        function openProject(project) {
+            activeProject = project;
+            currentImageIndex = 0;
+            currentMode = 'images';
+            viewer.setAttribute('aria-label', project.name);
+            viewer.classList.add('active');
+            preloadProjectImages(project);
+            renderControls(project);
+            setMode('images');
+            document.title = project.name;
+        }
+
+        function closeProject() {
+            activeProject = null;
+            lastImageBounds = null;
+            controlsNeedInitialPlacement = false;
+            videoStage.innerHTML = '';
+            textContainer.innerHTML = '';
+            viewerControls.innerHTML = '';
+            viewerControls.style.visibility = 'visible';
+            slideshowImg.removeAttribute('src');
+            slideshowImg.style.width = '';
+            slideshowImg.style.height = '';
+            slideshowImg.style.visibility = 'visible';
+            viewer.classList.remove('active');
+            viewer.setAttribute('data-mode', 'images');
+            document.title = 'HELLEN KELLER';
+        }
+
+        slideshowImg.addEventListener('load', fitSlideshowImage);
+
+        slideshowImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            stepImage(1);
+        });
+
+        // Clicking the grid outside the image closes back to the moonheads
+        imageStage.addEventListener('click', (e) => {
+            if (e.target === imageStage) {
+                closeProject();
             }
         });
 
-        // Initial render
-        renderProjects();
+        // Clicking empty grid space around text also closes back to the moonheads
+        textStage.addEventListener('click', (e) => {
+            if (e.target === textStage) {
+                closeProject();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!activeProject) return;
+            if (e.key === 'Escape') {
+                closeProject();
+            } else if (currentMode === 'images' && e.key === 'ArrowRight') {
+                stepImage(1);
+            } else if (currentMode === 'images' && e.key === 'ArrowLeft') {
+                stepImage(-1);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            createSquares();
+            if (activeProject) {
+                if (currentMode === 'images') {
+                    fitSlideshowImage();
+                } else {
+                    placeControlsRandomly(true);
+                }
+            }
+        });
+
+        createSquares();
     </script>
 </body>
 </html>
