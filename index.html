@@ -959,7 +959,7 @@
 
 <div class="entry">
   <div class="name">-OTTO</div>
-  <div class="description">OTTO DOES SATISFY THE SAME CRITERIA AS THE NAMES MERLIN AND MERET, NOT OLD NOT NEW, NOR SOME KIND OF HOLLYWOOD BRANDING INVENTION. THE ALLITERATION OF MERLIN/MERET IS COMICALLY EXAGGERATED IN THE RHYME OF OTTO DESOTTO. OTTO IS ITSELF A KIND OF DRAWING OF SOMETHING WITH WHEELS – IT IS NOT ONLY ONLY A PALINDROME IN THE SENSE OF THE ORDER OF LETTERS, BUT THE LETTERS THEMSELVES ARE SYMMETRICAL.</div>
+  <div class="description">OTTO DOES SATISFY THE SAME CRITERIA AS THE NAMES MERLIN AND MERET, NOT OLD NOT NEW, NOR SOME KIND OF HOLLYWOOD BRANDING INVENTION. THE ALLITERATION OF MERLIN/MERET IS COMICALLY EXAGGERATED IN THE RHYME OF OTTO DESOTTO. OTTO IS ITSELF A KIND OF DRAWING OF SOMETHING WITH WHEELS – IT IS NOT ONLY ONLY A PALINDROME IN THE SENSE OF THE ORDER OF LETTERS, BUT THE LETTERS THEMSEES ARE SYMMETRICAL.</div>
 </div>
 
 </div>
@@ -1082,15 +1082,19 @@
             };
 
             if (currentMode === 'images') {
-                placeControlsRandomly(!controlsNeedInitialPlacement, lastImageBounds);
+                placeControlsRandomly(true, lastImageBounds);
                 controlsNeedInitialPlacement = false;
                 viewerControls.style.visibility = 'visible';
+            }
+            if (activeProject && !activeProject._preloaded) {
+                activeProject._preloaded = true;
+                preloadProjectImages(activeProject);
             }
         }
 
         function preloadProjectImages(project) {
             if (!project.images) return;
-            project.images.forEach(src => {
+            project.images.slice(1).forEach(src => {
                 const img = new Image();
                 img.referrerPolicy = 'no-referrer';
                 img.src = src;
@@ -1171,8 +1175,9 @@
                 viewerControls.appendChild(btn);
             });
 
-            viewerControls.style.visibility = 'hidden';
+            viewerControls.style.visibility = 'visible';
             controlsNeedInitialPlacement = true;
+            placeControlsRandomly(false);
         }
 
         function updateSlideshowImage() {
@@ -1248,7 +1253,6 @@
             currentMode = 'images';
             viewer.setAttribute('aria-label', project.name);
             viewer.classList.add('active');
-            preloadProjectImages(project);
             renderControls(project);
             setMode('images');
             document.title = project.name;
@@ -1272,6 +1276,15 @@
         }
 
         slideshowImg.addEventListener('load', fitSlideshowImage);
+
+        slideshowImg.addEventListener('error', () => {
+            slideshowImg.style.visibility = 'visible';
+            if (currentMode === 'images') {
+                placeControlsRandomly(false);
+                controlsNeedInitialPlacement = false;
+                viewerControls.style.visibility = 'visible';
+            }
+        });
 
         slideshowImg.addEventListener('click', (e) => {
             e.stopPropagation();
