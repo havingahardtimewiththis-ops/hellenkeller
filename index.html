@@ -218,6 +218,7 @@
             background-color: #cccccc;
             color: #000000;
             font-family: Baskerville, "Baskerville Old Face", "Hoefler Text", Garamond, "Times New Roman", serif;
+            cursor: pointer;
         }
 
         .project-viewer[data-mode="text"] .text-stage {
@@ -295,12 +296,36 @@
             border-bottom-width: 4px;
         }
 
+        .document .entry {
+            display: grid;
+            grid-template-columns: max-content minmax(0, 1fr);
+            gap: 0.9em;
+            margin-bottom: 0.7em;
+        }
+
+        .document .entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .document .name {
+            white-space: pre-line;
+        }
+
+        .document .description {
+            line-height: 1.15;
+        }
+
         @media (max-width: 800px) {
             .text-container {
                 width: calc(100% - 64px);
                 font-size: clamp(26px, 7vw, 48px);
                 padding-top: 68px;
                 padding-bottom: 72px;
+            }
+
+            .document .entry {
+                grid-template-columns: 1fr;
+                gap: 0.15em;
             }
         }
 
@@ -323,6 +348,44 @@
             height: 100vh;
             border: none;
             display: block;
+        }
+
+        .video-close-btn {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            z-index: 220;
+            background: transparent;
+            border: none;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 17px;
+            line-height: 1;
+            opacity: 0.9;
+            transition: transform 0.2s, opacity 0.2s, filter 0.2s;
+            filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.4));
+            user-select: none;
+        }
+
+        .project-viewer[data-mode="video"] .video-close-btn {
+            display: inline-flex;
+        }
+
+        .video-close-btn:hover,
+        .video-close-btn:focus-visible {
+            opacity: 1;
+            transform: scale(1.2);
+            filter: drop-shadow(0px 0px 8px rgba(0, 0, 0, 0.5));
+        }
+
+        .video-close-btn:focus-visible {
+            outline: 1px solid #ffffff;
+            outline-offset: 2px;
         }
 
         .video-fallback-link {
@@ -353,6 +416,7 @@
     <!-- Fullscreen Project Viewer -->
     <div id="project-viewer" class="project-viewer" role="dialog" aria-modal="true" aria-label="Project Viewer" data-mode="images">
         <div id="viewer-controls" class="viewer-controls"></div>
+        <button type="button" id="video-close-btn" class="video-close-btn" title="Close video" aria-label="Close video">🙅‍♀️</button>
 
         <div id="image-stage" class="image-stage">
             <img id="slideshow-img" class="slideshow-img" src="" alt="" referrerpolicy="no-referrer">
@@ -837,7 +901,69 @@
                     "https://i.imgur.com/1eQPrwy.jpg",
                     "https://i.imgur.com/CV2egc5.jpg"
                 ],
-                text: null,
+                text: `
+<div class="document">
+
+<div class="entry">
+  <div class="name">-AMIGA</div>
+  <div class="description">I CAN NOT BE SURE THIS IS A LEGAL NAME, BUT I SEEM TO REMEMBER A STORY ABOUT A HERMIT LIVING IN A HUT IN NEW FOREST, OUTSIDE OF LONDON IN THE 1800S BY THE NAME OF FRIEND. I SUSPECT FRED TO BE A LATER VERSION OF FRIEND, ALTHOUGH IT WOULD BE MORE LOGICAL AS A VERSION OF FREDERIC – OR MAYBE IT COMES FROM THE SWEDISH "FRED" MEANING PEACE. A CHILD BY THE NAME OF AMIGA IS SURE TO BE</div>
+</div>
+
+<div class="entry">
+  <div class="name">-MERLIN</div>
+  <div class="description">BULLIED IN CHILE, I AM TOLD. THIS WOULD ALSO BE THE CASE FOR THE NAME MERLIN, BECAUSE OF THE MAGICIAN. APART FROM A MAGICIAN IT IS ALSO A BEAUTIFUL BIG FISH, AND A BEAUTIFUL NAME. I THINK IT'S GAELIC. MERLINA IS THE NAME WEDNESDAY IN THE SPANISH VERSION OF THE ADAMS FAMILY. MANUELA AND HER SISTERS WERE ALL NAMED AFTER THE DAUGHTERS OF THE CHILEAN SINGER VICTOR JARA WHO'S TOUNGE AND FINGERS WERE CUT OFF BEFORE HIS EXECUTION IN AUGUSTO PINOCHETTE'S MILITARY COUPE AGAINST</div>
+</div>
+
+<div class="entry">
+  <div class="name">-AMANDA/
+-FRANSISCA/
+-MANUELA/</div>
+  <div class="description">SALVADOR ALLENDE’S SOCIALIST GOVERNMENT IN 1973: AMANDA, FRANSISCA AND MANUELA. MERLIN WOULD IN A SIMILAR SPIRIT MEAN MERLIN CARPENTER – ARTIST AND MARXIST WRITER.</div>
+</div>
+
+<div class="entry">
+  <div class="name">-TACITA</div>
+  <div class="description">TACITA, A SMALL CUP, WAS ALSO DISCARDED OUT OF FEAR OF BULLYING. IT IS TRUE THAT CHILDREN ARE CRUEL. SO CRUEL THAT I TRUST THEM TO COME UP WITH WAYS OF BULLYING WHOEVER FOR WHATEVER NAME. MY FEAR IS TO MAKE A DECICION BASED UPON SUSPICIOIN AND FEAR OF OTHERS – THIS SEEMS TO BE A FANTASTIC WAY TO CONFIRM THOSE SUSPICIONS AND FEARS. A SMALL CUP IS AN INVITATION. A FRIEND. A FRIENDLY REJECTION OF AND MEDIOCRITY. LIKE ALL NAMES IT IS JUST A NAME; ONCE IT IS APPLIED IT STOPS TO MEAN WHAT IT MEANT AND STARTS MEANING SOMEONE.</div>
+</div>
+
+<div class="entry">
+  <div class="name">-MERET</div>
+  <div class="description">MERET IS NOT A NAME I WOULD HAVE COME UP WITH, BECAUSE TO ME THERE IS ONLY ONE MERET– MERET OPPENHEIM. BECAUSE OF THIS I AM PREPARED TO LOVE A MERET, MUCH LIKE A MERLIN, UNTIL THE LEGACY OF THE NAME WEARS OFF AND TURN IN TO THEIR OWN THINGS TO LOVE. THERE IS A THING THAT I AM NOT SAYING BECAUSE I AM NOT SURE I CAN EXPRESS IT HOW I MEAN IT. THE BROTHERS OF THE MORALES FAMILY ARE NAMED</div>
+</div>
+
+<div class="entry">
+  <div class="name">-JOSE/
+-PEDRO</div>
+  <div class="description">JOSE AND PEDRO, AND EVEN THOUGH I AM SURE THEY ARE NAMED AFTER JUST AS NOBLE PEOPLE A THE SISTERS, TO BE NAMED JOSE OR PEDRO IN CHILE IS AN OFFERING TO MEDIOCRITY. YES, NAMES ARE NAMES; THEY COME ALIVE ONCE A PERSON ARE ATTACHED TO ONE, BUT IF I HAD TO CHOOSE I'D CHOOSE THE NAME I WAS GIVEN. I IMAGINE THAT IS BECAUSE THE NAME CHARLES GRANTED ME</div>
+</div>
+
+<div class="entry">
+  <div class="name">-CHARLES</div>
+  <div class="description">A CERTAIN AMOUNT OF GRATUITUS ATTENTION IN THE COUNTRY WHERE I AM FROM. MY GRANDMOTHER REFUSED TO USE IT IT, INSTEAD CHOOSING TO CALL ME KALLE (THE SWEDISH DIMINUTIVE OF KARL). HER OPPOSITION TO THE NAME PROBABLY CAME FROM THE SAME PROTESTANT FEAR OF STANDING OUT THAT MY PARENTS REBELLED AGAINST BY CHOOSING</div>
+</div>
+
+<div class="entry">
+  <div class="name">-KIA</div>
+  <div class="description">IT. SHE HAD AT ONE POINT DREAMED OF A RED CAR, BUT ONCE TOLD BY THE SALES PERSON THAT THIS PARTICULAR AVARAGE KIA HAD ONLY BEEN SOLD IN RED ONCE BEFORE WITHIN SWEDEN, SHE SWITCHED TO WHITE. MERET AND MERLIN SEEM TO BRIDGE THE KIA GAP; TO BELONG TO THE WORLD AND TO ADD TO IT; TO NOT SHOW OFF BUT TO SHOW. NOT OLD AND NOT NEW.</div>
+</div>
+
+<div class="entry">
+  <div class="name">-LUPITA</div>
+  <div class="description">LUPITA IS ALSO A DIMINUTIVE. A SMALL THING. A BABY. GUADALUPE IS GRAND AND RELIGIOUS, BUT LUPITA IS A SMALL LENS(IN SPANISH) LOOKING OUT. A PERSON, A SYMBOL AN OBJECT; A WORLD OF POSSIBILITIES.</div>
+</div>
+
+<div class="entry">
+  <div class="name">-MARIA</div>
+  <div class="description">I KNOW A MARIA LARENAS WHO GOES BY THE NAME OF CHICA – MEANING BOTH GIRL AND SMALL IN SPANISH. SHE PREFERS MARIA AT WORK. OF COURSE, PROFESSIONALY IT SHOULD NOT MATTER WHAT ONE'S NAME IS, BUT OF COURSE ONE PREFERS A DR. JOSE MORALES TO A DR. PEPPER.</div>
+</div>
+
+<div class="entry">
+  <div class="name">-OTTO</div>
+  <div class="description">OTTO DOES SATISFY THE SAME CRITERIA AS THE NAMES MERLIN AND MERET, NOT OLD NOT NEW, NOR SOME KIND OF HOLLYWOOD BRANDING INVENTION. THE ALLITERATION OF MERLIN/MERET IS COMICALLY EXAGGERATED IN THE RHYME OF OTTO DESOTTO. OTTO IS ITSELF A KIND OF DRAWING OF SOMETHING WITH WHEELS – IT IS NOT ONLY ONLY A PALINDROME IN THE SENSE OF THE ORDER OF LETTERS, BUT THE LETTERS THEMSELVES ARE SYMMETRICAL.</div>
+</div>
+
+</div>
+`,
                 videoId: null
             }
         ];
@@ -850,6 +976,7 @@
         const textStage = document.getElementById('text-stage');
         const textContainer = document.getElementById('text-container');
         const videoStage = document.getElementById('video-stage');
+        const videoCloseBtn = document.getElementById('video-close-btn');
 
         let activeProject = null;
         let currentMode = 'images';
@@ -1035,7 +1162,11 @@
                 btn.dataset.modeBtn = mode.id;
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    setMode(mode.id);
+                    if (mode.id === 'text' && currentMode === 'text') {
+                        setMode('images');
+                    } else {
+                        setMode(mode.id);
+                    }
                 });
                 viewerControls.appendChild(btn);
             });
@@ -1154,11 +1285,17 @@
             }
         });
 
-        // Clicking empty grid space around text also closes back to the moonheads
+        // Clicking anywhere on the text page closes the text view back to the project images
         textStage.addEventListener('click', (e) => {
-            if (e.target === textStage) {
-                closeProject();
-            }
+            if (currentMode !== 'text') return;
+            if (e.target.closest('a')) return;
+            if (window.getSelection && window.getSelection().toString().length > 0) return;
+            setMode('images');
+        });
+
+        videoCloseBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeProject();
         });
 
         document.addEventListener('keydown', (e) => {
